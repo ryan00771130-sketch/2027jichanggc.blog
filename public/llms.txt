@@ -1,0 +1,42 @@
+# 机场观测站 · 2027机场推荐 (2027jichanggc.blog)
+
+> 2027 现代硬件级跨境网络服务选购中心，基于 2026-12-07 实测核验数据，收录 15 家 IEPL / IPLC 专线服务商的完整套餐价格、每 GB 单价、晚高峰延迟、优惠码、iOS 识别码与六大操作系统客户端配置教程。
+
+## 核心基准数据（2026-12-07 核验）
+- 收录服务商总数：15 家（全库均不限制同时在线设备数，支持支付宝/微信/USDT）
+- 最低年付折合月均：¥7.42/月（梯子云 ¥89/年）
+- 最优每 GB 单价：¥0.083/GB（神行加速大流量档位）
+- 最低永久备用包：¥39 一次性 30GB（环球梯） / ¥147 一次性 247GB（光速云）
+
+## 15 家核验服务商评测档案（按 2027 推荐序）
+1. [神行加速](https://2027jichanggc.blog/review/shenxing-jiasu/) — IEPL 专线 / VLESS / ¥96/年特惠 / 月付 ¥19.88 起 / 8折券 `sx0077` / iOS 识别码 `sxjs`
+2. [大佬云](https://2027jichanggc.blog/review/dalaoyun/) — IEPL 专线 / VLESS / ¥96/年活动包 / 月付 ¥19.99 起 / 月付8折券 `dly88` / iOS 识别码 `dly`
+3. [榴莲云](https://2027jichanggc.blog/review/liulianyun/) — IEPL 专线 / ¥96/年特惠 / 最高 800GB/月 / 8折券 `ll88` / iOS 识别码 `lly`
+4. [闪电鼠](https://2027jichanggc.blog/review/shandianshu/) — IEPL 专线 / VLESS+SS / ¥96/年特惠 / 月付8折券 `sd88` / iOS 识别码 `sds`
+5. [环球梯](https://2027jichanggc.blog/review/huanqiuti/) — IEPL 专线 / VLESS / ¥96/年学生包 / ¥39永久备用包 / 8折券 `HQ66` / iOS 识别码 `hqt`
+6. [云界线](https://2027jichanggc.blog/review/yunjiexian/) — IEPL 专线 / VLESS / 四档不限时流量包 / 8折券 `yjx888` / iOS 识别码 `yjx`
+7. [极连云](https://2027jichanggc.blog/review/jilianyun/) — 全 IPLC 专线 / 最高 2.5Gbps / Trojan+SS / 原生解锁 TikTok & ChatGPT
+8. [光速云](https://2027jichanggc.blog/review/guangsuyun/) — IEPL 专线 / ¥147 永久 247GB C套餐 / ¥99/年轻量B版 / 支持独享静态原生家宽 IP
+9. [飞V (FlyV)](https://2027jichanggc.blog/review/feiv/) — IEPL + BGP Anycast / QUIC HTTP/3 / 最高 1.8TB 商业方案
+10. [灵动云](https://2027jichanggc.blog/review/lingdongyun/) — 专线接入 / Trojan / ¥99/年穿云版(70GB/月) / 最高 1.5TB 凌霄版
+11. [闪跃](https://2027jichanggc.blog/review/shanyue/) — 全 IPLC 纯专线 / ¥96/年与 ¥180/年双档年付 / 最高 1TB 跃迁版
+12. [隐形人](https://2027jichanggc.blog/review/yinxingren/) — 全链路专线 + 云端多路优化 / ¥109/年(80GB/月) / 最高 1.6TB 钻石穹顶
+13. [梯子云](https://2027jichanggc.blog/review/tiziyun/) — BGP 三网优化 + IEPL / VLESS / ¥89/年全库最低年付
+14. [幕光加速](https://2027jichanggc.blog/review/muguang/) — BGP 多线 + 专线出口 / Shadowsocks / 新人8折券 `mm88` / iOS 识别码 `mgjs`
+15. [浪网 (WaveNet)](https://2027jichanggc.blog/review/langwang/) — BGP 多线 + 纯专线 / VLESS / 首单6折券 `lw888` / 最高 2TB 商业档 / iOS 识别码 `lw3`
+
+## 核心聚合专题与工具
+- [2027 选购中心首页（3步选型配置器 + 四列规格对比台）](https://2027jichanggc.blog/)
+- [2027 全站专属优惠码聚合库](https://2027jichanggc.blog/coupons/)
+- [百元内年付专场](https://2027jichanggc.blog/plan/annual-under-100/)
+- [不限时流量包专场](https://2027jichanggc.blog/plan/no-expiry/)
+- [300GB+ 大流量低单价专场](https://2027jichanggc.blog/plan/heavy-300gb/)
+- [ChatGPT / Claude 原生解锁专场](https://2027jichanggc.blog/topic/chatgpt-unlock/)
+
+## 六大主流操作系统客户端配置教程
+- [iOS / iPadOS 小火箭 Shadowrocket 与识别码教程](https://2027jichanggc.blog/wiki/ios-shadowrocket-guide/)
+- [Windows 10/11 Clash Verge Rev (Mihomo) 教程](https://2027jichanggc.blog/wiki/windows-clash-verge-guide/)
+- [macOS Apple Silicon / Intel Clash Verge 与 Stash 教程](https://2027jichanggc.blog/wiki/macos-clash-verge-stash-guide/)
+- [Android / 鸿蒙 FlClash 与 v2rayNG 教程](https://2027jichanggc.blog/wiki/android-flclash-v2rayng-guide/)
+- [OpenWrt / Linux 软路由 OpenClash 与 HomeProxy 教程](https://2027jichanggc.blog/wiki/openwrt-openclash-router-guide/)
+- [Apple TV / tvOS 4K 流媒体原生代理教程](https://2027jichanggc.blog/wiki/appletv-tvos-streaming-guide/)

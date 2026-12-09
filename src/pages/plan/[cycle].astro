@@ -1,0 +1,202 @@
+---
+import ShowcaseLayout from '../../layouts/ShowcaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getGuidesByCategory, getProvidersForGuide, type GuideMeta } from '../../data/guides';
+
+export function getStaticPaths() {
+  const planGuides = getGuidesByCategory('plan');
+  return planGuides.map((guide) => ({
+    params: { cycle: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: GuideMeta;
+}
+
+const { guide } = Astro.props;
+const providers = getProvidersForGuide(guide);
+const siblingGuides = getGuidesByCategory('plan');
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://2027jichanggc.blog';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: guide.h1,
+    numberOfItems: providers.length,
+    itemListElement: providers.map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: p.name,
+      url: `${siteOrigin}/review/${p.slug}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  },
+];
+---
+
+<ShowcaseLayout
+  title={guide.seoTitle}
+  description={guide.seoDescription}
+  canonicalPath={guide.route}
+  schemas={schemas}
+>
+  <section class="bg-white py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '计费周期方案', href: '/plan/annual-under-100' },
+          { label: guide.navLabel },
+        ]}
+      />
+
+      <div class="max-w-3xl">
+        <span class="inline-flex rounded-full bg-[#EA580C]/10 px-3 py-1 text-xs font-semibold text-[#EA580C]">
+          {guide.shortTag} · 精选 {providers.length} 款方案
+        </span>
+        <h1 class="mt-4 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+          {guide.h1}
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-[#6E6E73]">
+          {guide.lead}
+        </p>
+      </div>
+
+      <!-- 计费周期快速切换 -->
+      <div class="mt-8 flex flex-wrap gap-2">
+        {
+          siblingGuides.map((item) => (
+            <a
+              href={item.route}
+              class:list={[
+                'rounded-full px-4 py-2 text-xs font-medium transition-colors',
+                item.slug === guide.slug
+                  ? 'bg-[#1D1D1F] text-white'
+                  : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]',
+              ]}
+            >
+              {item.navLabel}
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- 服务商价格与单价卡片网格 -->
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          providers.map((p) => (
+            <article class="flex flex-col justify-between rounded-3xl bg-[#F5F5F7] p-7">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-white px-2.5 py-1 font-mono text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA]">
+                    {p.tier} · {p.score.toFixed(1)} 分
+                  </span>
+                  <span class="font-mono text-xs font-semibold tabular-nums text-[#0066CC]">
+                    ¥{p.bestUnitPrice.toFixed(4)}/GB
+                  </span>
+                </div>
+                <h2 class="mt-4 text-xl font-semibold tracking-tight text-[#1D1D1F]">
+                  <a href={`/review/${p.slug}`} class="hover:text-[#0066CC]">
+                    {p.name}
+                  </a>
+                </h2>
+                <p class="mt-1 text-xs text-[#6E6E73]">
+                  {p.lineArchitecture} · 起步 {p.starterTrafficGB}GB/月
+                </p>
+                <p class="mt-3 text-sm leading-relaxed text-[#1D1D1F]/85">{p.highlight}</p>
+
+                <div class="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-[#E5E5EA] bg-white p-3.5">
+                  <div>
+                    <div class="text-[11px] text-[#6E6E73]">入门月付</div>
+                    <div class="font-mono text-lg font-semibold tabular-nums text-[#1D1D1F]">
+                      ¥{p.monthlyPrice.toFixed(1)}
+                    </div>
+                  </div>
+                  <div class="border-l border-[#E5E5EA] pl-3">
+                    <div class="text-[11px] text-[#6E6E73]">年付折合月均</div>
+                    <div class="font-mono text-lg font-semibold tabular-nums text-[#0066CC]">
+                      ¥{p.annualMonthlyAvg.toFixed(1)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 space-y-2.5">
+                {p.couponCode && (
+                  <button
+                    type="button"
+                    data-copy-code={p.couponCode}
+                    class="flex w-full items-center justify-between rounded-2xl border border-dashed border-[#C7C7CC] bg-white px-3.5 py-2 text-xs hover:border-[#0066CC]"
+                  >
+                    <span class="text-[#6E6E73]">{p.discountLabel ?? '专属优惠码'}</span>
+                    <span class="font-mono font-semibold text-[#1D1D1F]">{p.couponCode}</span>
+                  </button>
+                )}
+                <div class="grid grid-cols-2 gap-2">
+                  <a
+                    href={`/review/${p.slug}`}
+                    class="inline-flex items-center justify-center rounded-full border border-[#E5E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#1D1D1F] hover:bg-[#E5E5EA]/50"
+                  >
+                    查看规格
+                  </a>
+                  <a
+                    href={p.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    class="inline-flex items-center justify-center rounded-full bg-[#0066CC] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#0055AA]"
+                  >
+                    前往官网
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- 周期选购要点与 FAQ -->
+      <div class="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div class="rounded-3xl bg-[#F5F5F7] p-8">
+          <h2 class="text-xl font-semibold tracking-tight text-[#1D1D1F]">计费模型选购建议</h2>
+          <ul class="mt-5 space-y-3 text-sm leading-relaxed text-[#1D1D1F]/85">
+            {
+              guide.keyPoints.map((point, idx) => (
+                <li class="flex gap-3">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] font-mono text-[11px] font-semibold text-white">
+                    {idx + 1}
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="rounded-3xl bg-[#F5F5F7] p-8">
+          <h2 class="text-xl font-semibold tracking-tight text-[#1D1D1F]">常见问题解答</h2>
+          <div class="mt-5 space-y-4">
+            {
+              guide.faqs.map((faq) => (
+                <div class="rounded-2xl border border-[#E5E5EA] bg-white p-4">
+                  <h3 class="text-sm font-semibold text-[#1D1D1F]">{faq.question}</h3>
+                  <p class="mt-1.5 text-xs leading-relaxed text-[#6E6E73]">{faq.answer}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</ShowcaseLayout>

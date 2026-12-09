@@ -1,0 +1,142 @@
+---
+import ShowcaseLayout from '../../layouts/ShowcaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { WIKI_ARTICLES } from '../../data/guides';
+import { getTopProviders } from '../../data/providers';
+
+const topProviders = getTopProviders(6);
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://2027jichanggc.blog';
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 六大主流操作系统代理客户端配置教程大全',
+  numberOfItems: WIKI_ARTICLES.length,
+  itemListElement: WIKI_ARTICLES.map((w, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: w.title,
+    url: `${siteOrigin}/wiki/${w.slug}`,
+  })),
+};
+---
+
+<ShowcaseLayout
+  title="2027 全平台客户端配置教程大全 — iOS/Win/Mac/安卓/OpenWrt/Apple TV"
+  description="2027年六大主流操作系统代理客户端保姆级教程汇总，覆盖iOS小火箭Shadowrocket、Windows与macOS Clash Verge Rev、Android FlClash/v2rayNG、OpenWrt软路由OpenClash及Apple TV原生配置，均附GitHub与App Store官方外部下载链接与6大FAQ。"
+  canonicalPath="/wiki"
+  schemas={[itemListSchema]}
+>
+  <section class="bg-white py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '客户端配置教程大全' },
+        ]}
+      />
+
+      <div class="max-w-3xl">
+        <span class="inline-flex rounded-full bg-[#0066CC]/10 px-3 py-1 text-xs font-semibold text-[#0066CC]">
+          6 大主流操作系统全覆盖 · 附官方正版下载直链
+        </span>
+        <h1 class="mt-4 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+          2027 全平台客户端配置与排障教程中心
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-[#6E6E73]">
+          无论你使用的是 iPhone、Windows 电脑、Apple Silicon Mac、安卓/鸿蒙手机、OpenWrt 软路由还是客厅 Apple TV 4K，这里都为你准备了 6 大章节深度实操指南、官方 GitHub / App Store 外部下载链接与 6 大高频排障 FAQ。
+        </p>
+      </div>
+
+      <!-- 6 大操作系统教程展柜 -->
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          WIKI_ARTICLES.map((article) => (
+            <article class="flex flex-col justify-between rounded-3xl bg-[#F5F5F7] p-7 transition-transform duration-200 hover:-translate-y-0.5">
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="rounded-full bg-[#EA580C]/10 px-2.5 py-1 font-semibold text-[#EA580C]">
+                    {article.osName}
+                  </span>
+                  <span class="font-mono text-[#6E6E73]">{article.readTime}</span>
+                </div>
+                <h2 class="mt-4 text-lg font-semibold leading-snug tracking-tight text-[#1D1D1F]">
+                  <a href={`/wiki/${article.slug}`} class="hover:text-[#0066CC]">
+                    {article.title}
+                  </a>
+                </h2>
+                <p class="mt-2.5 text-xs leading-relaxed text-[#6E6E73]">
+                  {article.summary}
+                </p>
+
+                <!-- 外部下载链接速览 -->
+                <div class="mt-5 rounded-2xl border border-[#E5E5EA] bg-white p-4">
+                  <div class="text-[11px] font-semibold text-[#1D1D1F]">包含官方外部下载源：</div>
+                  <ul class="mt-2 space-y-1.5 text-[11px] text-[#0066CC]">
+                    {article.downloads.map((dl) => (
+                      <li class="truncate">
+                        <a href={dl.url} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                          ↗ {dl.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <a
+                  href={`/wiki/${article.slug}`}
+                  class="inline-flex w-full items-center justify-center rounded-full bg-[#0066CC] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0055AA]"
+                >
+                  阅读完整 6 节教程与 FAQ →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- 推荐搭配的 Top 6 专线 -->
+      <div class="mt-16 rounded-3xl bg-[#F5F5F7] p-8">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight text-[#1D1D1F]">
+              全平台通用订阅推荐（均不限设备数）
+            </h2>
+            <p class="mt-1 text-xs text-[#6E6E73]">
+              以下 2027 标杆 IEPL 专线均同时提供自研客户端与标准通用订阅，支持支付宝/微信/USDT。
+            </p>
+          </div>
+          <a href="/coupons" class="text-xs font-medium text-[#EA580C] hover:underline">
+            一键复制全站优惠码 →
+          </a>
+        </div>
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            topProviders.map((p) => (
+              <div class="flex items-center justify-between rounded-2xl border border-[#E5E5EA] bg-white p-4">
+                <div>
+                  <a href={`/review/${p.slug}`} class="text-sm font-semibold text-[#1D1D1F] hover:text-[#0066CC]">
+                    #{p.rank} {p.name}
+                  </a>
+                  <div class="mt-0.5 font-mono text-xs text-[#6E6E73]">
+                    ¥{p.annualMonthlyAvg.toFixed(2)}/月起 · {p.protocols.join('/')}
+                  </div>
+                </div>
+                <a
+                  href={p.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  class="rounded-full bg-[#0066CC] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0055AA]"
+                >
+                  官网
+                </a>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</ShowcaseLayout>

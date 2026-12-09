@@ -1,0 +1,53 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  schemas?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  schemas = [],
+  noindex = false,
+} = Astro.props;
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://2027jichanggc.blog';
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${siteOrigin}${normalizedPath}`;
+
+// 保持 Title 与 Meta Description 原文完整呈现，杜绝任何中文半句截断
+const fullTitle = title.includes('机场观测站') ? title : `${title} | 机场观测站`;
+const safeTitle = fullTitle;
+const safeDescription = description;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>{safeTitle}</title>
+<meta name="description" content={safeDescription} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex,nofollow" />}
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="机场观测站 · 2027机场推荐" />
+<meta property="og:title" content={safeTitle} />
+<meta property="og:description" content={safeDescription} />
+<meta property="og:url" content={canonicalUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={safeTitle} />
+<meta name="twitter:description" content={safeDescription} />
+
+<!-- Structured Data (ItemList / FAQPage / Review / SoftwareApplication / BreadcrumbList) -->
+{
+  schemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))
+}

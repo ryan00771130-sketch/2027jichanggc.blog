@@ -1,0 +1,416 @@
+---
+import { PROVIDERS } from '../data/providers';
+import { GUIDES, WIKI_ARTICLES } from '../data/guides';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+
+const MAIN_CHANNELS = [
+  { label: '2027选购指南', href: '/' },
+  { label: '终端设备生态', href: '/device/ios' },
+  { label: '计费周期方案', href: '/plan/annual-under-100' },
+  { label: '全库规格表', href: '/#spec-matrix' },
+  { label: '1v1机型对比', href: '/#compare-stage' },
+  { label: '优惠码库', href: '/coupons' },
+  { label: '客户端教程', href: '/wiki' },
+];
+
+const PRODUCT_LINE_ITEMS = [
+  { label: '全站首选标杆', href: '/topic/benchmark', icon: 'award' },
+  { label: 'iOS/小火箭生态', href: '/device/ios', icon: 'smartphone' },
+  { label: 'Mac/Win桌面端', href: '/device/desktop', icon: 'laptop' },
+  { label: '软路由OpenWrt', href: '/device/openwrt', icon: 'router' },
+  { label: '10元内试错', href: '/plan/under-10', icon: 'tag' },
+  { label: '百元内年付', href: '/plan/annual-under-100', icon: 'calendar' },
+  { label: 'IEPL/IPLC专线', href: '/topic/iepl-iplc', icon: 'zap' },
+  { label: '不限时流量包', href: '/plan/no-expiry', icon: 'infinity' },
+  { label: '300GB+大流量', href: '/plan/heavy-300gb', icon: 'database' },
+  { label: 'ChatGPT解锁', href: '/topic/chatgpt-unlock', icon: 'sparkles' },
+] as const;
+
+// Build lightweight client-side search index for ⌘K modal
+const searchIndex = [
+  ...PROVIDERS.map((p) => ({
+    type: '服务商档案',
+    title: p.name,
+    subtitle: `${p.lineArchitecture} · ¥${p.monthlyPrice}/月 · 评分 ${p.score}`,
+    badge: p.couponCode ? `优惠码 ${p.couponCode}` : p.tier,
+    href: `/review/${p.slug}`,
+    keywords: [
+      p.name,
+      p.enName,
+      p.slug,
+      p.lineArchitecture,
+      p.highlight,
+      p.couponCode ?? '',
+      ...p.protocols,
+      ...p.deviceTags,
+      ...p.planTags,
+    ]
+      .join(' ')
+      .toLowerCase(),
+  })),
+  ...GUIDES.map((g) => ({
+    type: g.category === 'device' ? '设备生态' : g.category === 'plan' ? '计费周期' : '场景专题',
+    title: g.h1,
+    subtitle: g.lead,
+    badge: g.shortTag,
+    href: g.route,
+    keywords: [g.navLabel, g.h1, g.shortTag, g.seoTitle, g.lead].join(' ').toLowerCase(),
+  })),
+  ...WIKI_ARTICLES.map((w) => ({
+    type: w.category,
+    title: w.title,
+    subtitle: w.summary,
+    badge: w.readTime,
+    href: `/wiki/${w.slug}`,
+    keywords: [w.title, w.summary, w.category, ...w.keywords].join(' ').toLowerCase(),
+  })),
+];
+---
+
+<header class="sticky top-0 z-50 w-full">
+  <!-- 第一层：石墨黑全球主导航 (48px) -->
+  <div class="h-12 bg-[#1D1D1F]/95 backdrop-blur-md text-[#F5F5F7] border-b border-white/10">
+    <div class="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <!-- 左侧：极简几何徽标 + 站点主名称 -->
+      <a
+        href="/"
+        class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#F5F5F7] transition-opacity hover:opacity-85"
+      >
+        <span
+          class="flex h-6 w-6 items-center justify-center rounded-md bg-[#F5F5F7] text-[#1D1D1F]"
+          aria-hidden="true"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M4 18L12 4l8 14H4z" stroke-linejoin="round" />
+            <circle cx="12" cy="14" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span>机场观测站</span>
+        <span class="hidden rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#A1A1A6] sm:inline-block">
+          2027
+        </span>
+      </a>
+
+      <!-- 中部：6 个核心频道 -->
+      <nav aria-label="主导航" class="hidden items-center gap-6 lg:flex">
+        {
+          MAIN_CHANNELS.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? currentPath === '/'
+                : !item.href.startsWith('/#') && currentPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class:list={[
+                  'text-xs font-medium tracking-tight transition-colors',
+                  isActive ? 'text-white' : 'text-[#D2D2D7] hover:text-white',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+
+      <!-- 右侧：⌘K 全局检索触发按钮 -->
+      <div class="flex items-center gap-2">
+        <button
+          id="open-search-modal"
+          type="button"
+          class="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs text-[#E5E5EA] transition-colors hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#0066CC]"
+          aria-label="打开站内全局搜索"
+        >
+          <svg class="h-3.5 w-3.5 text-[#A1A1A6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <span class="hidden sm:inline">搜索品牌 / 优惠码 / 教程</span>
+          <kbd class="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-[#F5F5F7]">⌘K</kbd>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二层：白底横向产品线导航栏（10 个带线性 SVG 图标的高频长尾入口） -->
+  <div class="border-b border-[#E5E5EA] bg-white/95 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <nav
+        aria-label="产品线快速导航"
+        class="no-scrollbar flex items-center justify-start gap-1 overflow-x-auto py-2.5 lg:justify-between"
+      >
+        {
+          PRODUCT_LINE_ITEMS.map((item) => {
+            const active = currentPath === item.href || currentPath === `${item.href}/`;
+            return (
+              <a
+                href={item.href}
+                class:list={[
+                  'group flex shrink-0 flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-center transition-colors',
+                  active
+                    ? 'bg-[#F5F5F7] text-[#0066CC]'
+                    : 'text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#0066CC]',
+                ]}
+              >
+                <span class="flex h-6 w-6 items-center justify-center">
+                  {item.icon === 'award' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <circle cx="12" cy="8.5" r="5" />
+                      <path d="M8.5 13l-1.5 8 5-2.5 5 2.5-1.5-8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {item.icon === 'smartphone' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+                      <path d="M10.5 18.5h3" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {item.icon === 'laptop' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="4" y="4.5" width="16" height="11" rx="1.8" />
+                      <path d="M2 18.5h20" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {item.icon === 'router' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="3" y="13" width="18" height="7" rx="2" />
+                      <path d="M7 16.5h.01M11 16.5h.01M17 13V6M14 9a4 4 0 016 0" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {item.icon === 'tag' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M4 11V5a1 1 0 011-1h6l8.5 8.5a2 2 0 010 2.8l-4.2 4.2a2 2 0 01-2.8 0L4 11z" stroke-linejoin="round" />
+                      <circle cx="8.5" cy="8.5" r="1" fill="currentColor" />
+                    </svg>
+                  )}
+                  {item.icon === 'calendar' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+                      <path d="M3.5 9.5h17M8 3v3.5M16 3v3.5" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {item.icon === 'zap' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11h-6.5l1-8z" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {item.icon === 'infinity' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M18.2 8.5a3.5 3.5 0 110 7c-2.8 0-4.8-3.5-6.2-3.5s-3.4 3.5-6.2 3.5a3.5 3.5 0 110-7c2.8 0 4.8 3.5 6.2 3.5s3.4-3.5 6.2-3.5z" />
+                    </svg>
+                  )}
+                  {item.icon === 'database' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" />
+                      <path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13" />
+                      <path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8" />
+                    </svg>
+                  )}
+                  {item.icon === 'sparkles' && (
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" stroke-linejoin="round" />
+                      <path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span class="whitespace-nowrap text-[11px] font-medium tracking-tight">
+                  {item.label}
+                </span>
+              </a>
+            );
+          })
+        }
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- ⌘K 全局检索弹窗（原生 JS 零依赖） -->
+<div
+  id="global-search-modal"
+  class="fixed inset-0 z-[100] hidden items-start justify-center bg-black/40 px-4 pt-20 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-modal-title"
+>
+  <div class="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#E5E5EA] bg-white shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-[#E5E5EA] px-5 py-4">
+      <svg class="h-5 w-5 shrink-0 text-[#6E6E73]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+      </svg>
+      <label id="search-modal-title" for="global-search-input" class="sr-only">站内全局搜索</label>
+      <input
+        id="global-search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="输入品牌名、优惠码、设备（如 iOS / OpenWrt）或排障关键词..."
+        class="w-full bg-transparent text-sm text-[#1D1D1F] placeholder-[#86868B] focus:outline-none"
+      />
+      <button
+        id="close-search-modal"
+        type="button"
+        class="rounded-full bg-[#F5F5F7] px-2.5 py-1 font-mono text-[11px] text-[#6E6E73] hover:text-[#1D1D1F]"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="global-search-results" class="max-h-[60vh] overflow-y-auto p-3">
+      <!-- 由原生脚本动态渲染 -->
+    </div>
+
+    <div class="flex items-center justify-between border-t border-[#E5E5EA] bg-[#F5F5F7] px-5 py-2.5 text-[11px] text-[#6E6E73]">
+      <span>支持检索 20 家服务商、优惠码、19 个长尾专题与排障百科</span>
+      <span class="font-mono">↑↓ 选择 · ↵ 跳转</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+
+<script define:vars={{ searchIndex }}>
+  (function () {
+    const modal = document.getElementById('global-search-modal');
+    const openBtn = document.getElementById('open-search-modal');
+    const closeBtn = document.getElementById('close-search-modal');
+    const input = document.getElementById('global-search-input');
+    const resultsEl = document.getElementById('global-search-results');
+
+    if (!modal || !openBtn || !closeBtn || !input || !resultsEl) return;
+
+    let activeIdx = 0;
+    let currentItems = [];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(query) {
+      const q = (query || '').trim().toLowerCase();
+      currentItems = q
+        ? searchIndex.filter((item) => item.keywords.includes(q)).slice(0, 12)
+        : searchIndex.slice(0, 8);
+      activeIdx = 0;
+
+      if (!currentItems.length) {
+        resultsEl.innerHTML =
+          '<div class="py-12 text-center text-sm text-[#6E6E73]">未找到匹配内容，请尝试搜索“IEPL”、“iOS”、“不限时”或“ChatGPT”。</div>';
+        return;
+      }
+
+      resultsEl.innerHTML = currentItems
+        .map(
+          (item, idx) => `
+          <a
+            href="${escapeHtml(item.href)}"
+            data-search-idx="${idx}"
+            class="search-result-item flex items-center justify-between gap-4 rounded-2xl px-4 py-3 transition-colors ${
+              idx === activeIdx ? 'bg-[#F5F5F7]' : 'hover:bg-[#F5F5F7]'
+            }"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-[#1D1D1F] px-2 py-0.5 text-[10px] font-medium text-white">${escapeHtml(
+                  item.type
+                )}</span>
+                <span class="truncate text-sm font-semibold text-[#1D1D1F]">${escapeHtml(
+                  item.title
+                )}</span>
+              </div>
+              <p class="mt-1 truncate text-xs text-[#6E6E73]">${escapeHtml(item.subtitle)}</p>
+            </div>
+            <span class="shrink-0 rounded-full border border-[#E5E5EA] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#0066CC]">
+              ${escapeHtml(item.badge)}
+            </span>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    function updateHighlight() {
+      const links = resultsEl.querySelectorAll('.search-result-item');
+      links.forEach((el, idx) => {
+        if (idx === activeIdx) {
+          el.classList.add('bg-[#F5F5F7]');
+          el.scrollIntoView({ block: 'nearest' });
+        } else {
+          el.classList.remove('bg-[#F5F5F7]');
+        }
+      });
+    }
+
+    function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      render(input.value);
+      setTimeout(() => input.focus(), 10);
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    input.addEventListener('input', (e) => {
+      render(e.target.value);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) {
+          openModal();
+        } else {
+          closeModal();
+        }
+        return;
+      }
+
+      if (modal.classList.contains('hidden')) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === 'ArrowDown' && currentItems.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % currentItems.length;
+        updateHighlight();
+      } else if (e.key === 'ArrowUp' && currentItems.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + currentItems.length) % currentItems.length;
+        updateHighlight();
+      } else if (e.key === 'Enter' && currentItems[activeIdx]) {
+        e.preventDefault();
+        window.location.href = currentItems[activeIdx].href;
+      }
+    });
+  })();
+</script>

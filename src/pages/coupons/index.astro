@@ -1,0 +1,92 @@
+---
+import ShowcaseLayout from '../../layouts/ShowcaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { PROVIDERS } from '../../data/providers';
+
+const couponProviders = PROVIDERS.filter((p) => Boolean(p.couponCode)).sort(
+  (a, b) => b.score - a.score
+);
+---
+
+<ShowcaseLayout
+  title="2027 机场优惠码聚合库 — 15家IEPL/IPLC专线专属折扣码一键复制"
+  description="汇总2027年机场观测站收录的15家核验IEPL/IPLC专线最新可用优惠码，涵盖浪网首单6折券(lw888)、神行加速8折券(sx0077)、大佬云月付8折券(dly88)、榴莲云(ll88)、闪电鼠(sd88)、环球梯(HQ66)、云界线(yjx888)与幕光加速(mm88)，支持一键复制立减。"
+  canonicalPath="/coupons"
+>
+  <section class="bg-white py-12 lg:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '2027 优惠码库' },
+        ]}
+      />
+
+      <div class="max-w-3xl">
+        <span class="inline-flex rounded-full bg-[#EA580C]/10 px-3 py-1 text-xs font-semibold text-[#EA580C]">
+          持续核验有效 · 共收录 {couponProviders.length} 枚专属码
+        </span>
+        <h1 class="mt-4 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+          2027 全站专属优惠码库
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-[#6E6E73]">
+          点击下方任意虚线优惠码即可一键复制至剪贴板，在对应服务商结算页粘贴即可享受年付、季付或首单立减。
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {
+          couponProviders.map((p) => (
+            <article class="flex flex-col justify-between rounded-3xl bg-[#F5F5F7] p-6">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-[#EA580C]/10 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
+                    {p.discountLabel ?? '专属立减'}
+                  </span>
+                  <span class="font-mono text-xs tabular-nums text-[#6E6E73]">
+                    评分 {p.score.toFixed(1)} · ¥{p.annualMonthlyAvg.toFixed(1)}/月起
+                  </span>
+                </div>
+                <h2 class="mt-4 text-lg font-semibold tracking-tight text-[#1D1D1F]">
+                  <a href={`/review/${p.slug}`} class="hover:text-[#0066CC]">
+                    {p.name}
+                  </a>
+                </h2>
+                <p class="mt-1.5 text-xs leading-relaxed text-[#6E6E73]">{p.highlight}</p>
+              </div>
+
+              <div class="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  data-copy-code={p.couponCode}
+                  class="flex w-full items-center justify-between rounded-2xl border border-dashed border-[#C7C7CC] bg-white px-4 py-3 text-left transition-colors hover:border-[#0066CC]"
+                >
+                  <span class="font-mono text-sm font-semibold tabular-nums text-[#1D1D1F]">
+                    {p.couponCode}
+                  </span>
+                  <span class="text-xs font-medium text-[#0066CC]">一键复制</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <a
+                    href={`/review/${p.slug}`}
+                    class="rounded-full border border-[#E5E5EA] bg-white px-3 py-2 text-center text-xs font-medium text-[#1D1D1F] hover:bg-[#E5E5EA]/50"
+                  >
+                    查看规格
+                  </a>
+                  <a
+                    href={p.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    class="rounded-full bg-[#0066CC] px-3 py-2 text-center text-xs font-medium text-white hover:bg-[#0055AA]"
+                  >
+                    直达官网使用
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</ShowcaseLayout>
